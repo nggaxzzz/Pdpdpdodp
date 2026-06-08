@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOMSKUY 💣</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<!-- ===== STARFIELD CANVAS ===== -->
+<canvas id="starfield"></canvas>
+
+<!-- ===== WELCOME SCREEN ===== -->
+<div id="welcome-screen" class="screen">
+  <div class="logo-wrap">
+    <div class="logo-title">BOM<span class="logo-bomb">💣</span>SKUY</div>
+    <div class="logo-sub">★ RETRO NEON ARCADE BOMBER ★</div>
+  </div>
+  <div class="pixel-divider"></div>
+
+  <div class="input-label">▶ MASUKKAN NAMA PEMAIN ◀</div>
+  <input id="player-name-input" type="text" maxlength="12" placeholder="PLAYER1" autocomplete="off" spellcheck="false">
+
+  <div style="display:flex;gap:16px;margin-top:8px;">
+    <button class="btn btn-primary" id="start-btn">▶ MULAI GAME</button>
+    <button class="btn btn-secondary" id="lb-toggle-btn">🏆 SKOR</button>
+  </div>
+
+  <div id="welcome-leaderboard">
+    <div class="lb-title">— HALL OF FAME —</div>
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>NAMA</th>
+          <th>SKOR</th>
+          <th>WAKTU</th>
+        </tr>
+      </thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </div>
+
+  <div class="controls-info">
+    <span><span class="ctrl-key">↑↓←→</span>GERAK</span>
+    <span><span class="ctrl-key">SPC</span>BOM</span>
+    <span><span class="ctrl-key">P</span>PAUSE</span>
+  </div>
+</div>
+
+<!-- ===== GAME WRAPPER ===== -->
+<div id="game-wrapper" class="hidden">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item">
+      <span class="hud-label">PEMAIN</span>
+      <span class="hud-value hud-name" id="hud-name">PLAYER</span>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">SKOR</span>
+      <span class="hud-value hud-score" id="hud-score">0</span>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">NYAWA</span>
+      <div class="lives-icons" id="hud-lives"></div>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">BOM</span>
+      <span class="hud-value" id="hud-bombs">💣×1</span>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">LEDAKAN</span>
+      <span class="hud-value" id="hud-blast">🔥×2</span>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">LEVEL</span>
+      <span class="hud-value" id="hud-level" style="color:var(--neon-green)">1</span>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <span class="hud-label">WAKTU</span>
+      <span class="hud-value hud-timer" id="hud-timer">00:00</span>
+    </div>
+  </div>
+
+  <!-- GAME BOARD -->
+  <div id="game-board">
+
+    <!-- Damage Flash Overlay -->
+    <div id="damage-flash"></div>
+
+    <!-- LEVEL BANNER -->
+    <div id="level-banner">
+      <div class="level-num" id="level-banner-num">LEVEL 1</div>
+      <div class="level-sub">SIAP? ▶ TEKAN APA SAJA</div>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div id="victory-screen" class="overlay-screen hidden">
+      <div class="overlay-title victory-title">★ MENANG! ★</div>
+      <div class="overlay-stats">
+        <div class="stat-row">
+          <span class="stat-label">SKOR AKHIR:</span>
+          <span class="stat-val" id="v-score">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">WAKTU:</span>
+          <span class="stat-val" id="v-time">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">MUSUH DIBUNUH:</span>
+          <span class="stat-val" id="v-kills">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">LEVEL DICAPAI:</span>
+          <span class="stat-val" id="v-level">1</span>
+        </div>
+      </div>
+      <button class="btn btn-restart" id="next-level-btn">▶ LEVEL BERIKUTNYA</button>
+      <button class="btn btn-secondary" id="v-menu-btn" style="font-size:8px;padding:8px 16px">⬅ MENU</button>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="overlay-title gameover-title">✖ GAME OVER ✖</div>
+      <div class="overlay-stats">
+        <div class="stat-row">
+          <span class="stat-label">SKOR AKHIR:</span>
+          <span class="stat-val" id="go-score">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">MUSUH DIBUNUH:</span>
+          <span class="stat-val" id="go-kills">0</span>
+        </div>
+      </div>
+      <button class="btn btn-restart" id="restart-btn">↺ MAIN LAGI</button>
+      <button class="btn btn-secondary" id="go-menu-btn" style="font-size:8px;padding:8px 16px">⬅ MENU</button>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pause-screen" class="overlay-screen hidden" style="background:rgba(0,5,15,0.88)">
+      <div class="overlay-title" style="color:var(--neon-blue);font-size:28px;text-shadow:var(--glow-blue)">⏸ PAUSE</div>
+      <div style="font-size:9px;color:#4a7a9a;letter-spacing:2px">TEKAN P UNTUK LANJUT</div>
+    </div>
+
+  </div><!-- end #game-board -->
+</div><!-- end #game-wrapper -->
+
+<script src="game.js"></script>
+</body>
+</html>
